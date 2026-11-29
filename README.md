@@ -1,3 +1,16 @@
+<div align="center">
+  <p><strong>Instituto Tecnológico Metropolitano (ITM)</strong></p>
+  <h1>My Vaccine</h1>
+  <p><strong>Presentado por:</strong><br>
+  Yokcel Alejandro Gaviria Ibarra</p>
+  <p><strong>Profesor:</strong><br>
+  Juan Esteban Angulo Uribe</p>
+  <p><strong>Medellín, Colombia</strong></p>
+  <p><strong>2026-2</strong></p>
+</div>
+
+---
+
 # My Vaccine
 
 API académica basada en el repositorio de Juan Esteban Angulo Uribe, rama
@@ -77,14 +90,13 @@ de usuario integrados con Identity; DTO, validadores, mapeos e inyección de
 dependencias siguiendo el patrón existente; configuración de SQL Server/JWT
 por variables de entorno; colección Postman e instrucciones locales.
 
-## Entrega académica privada
+## Entrega académica
 
 Entrega de **Yokcel Alejandro Gaviria Ibarra** (GitHub: **YokcelIbarra**).
 La actividad consiste en completar los CRUD del material de los tutoriales del
 profesor **Juan Esteban Angulo Uribe** y entregar el resultado mediante un repositorio.
 
-Este repositorio se mantiene **privado** mientras se confirma el permiso para
-publicar públicamente el código original. La atribución no implica autorización
+Este repositorio es **público**. La atribución no implica autorización
 de redistribución pública. No se declara una licencia sobre el código ajeno.
 
 La entrega inicia un historial nuevo: no incorpora commits del repositorio de
