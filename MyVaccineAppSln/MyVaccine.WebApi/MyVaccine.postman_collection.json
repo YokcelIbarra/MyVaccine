@@ -1,0 +1,696 @@
+{
+  "info": {
+    "_postman_id": "66f6212e-185a-4573-b560-17f99fc947d7",
+    "name": "My Vaccine API",
+    "description": "Flujo CRUD para .NET 7. Ejecutar las solicitudes en orden; se crean cuentas de prueba con credenciales aleatorias y se guardan IDs de relaciones entre solicitudes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('HTTP response is successful', function () {",
+          "    pm.expect(pm.response.code).to.be.within(200, 299);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5133"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.variables.replaceIn('{{$guid}}').replace(/-/g, '');",
+                  "pm.collectionVariables.set('username', 'demo-' + id + '@example.com');",
+                  "pm.collectionVariables.set('password', 'Aa1!' + id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"firstName\": \"Ana\",\n  \"lastName\": \"Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/refresh-token"
+          }
+        },
+        {
+          "name": "Get authenticated profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const profile = pm.response.json();",
+                  "pm.collectionVariables.set('userId', profile.userId);",
+                  "pm.test('profile response excludes Identity secrets', function () {",
+                  "    pm.expect(profile).not.to.have.property('aspNetUserId');",
+                  "    pm.expect(profile).not.to.have.property('passwordHash');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/user-info"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create profile and Identity account",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.variables.replaceIn('{{$guid}}').replace(/-/g, '');",
+                  "pm.collectionVariables.set('crudUsername', 'crud-' + id + '@example.com');",
+                  "pm.collectionVariables.set('crudPassword', 'Aa1!' + id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('crudUserId', pm.response.json().userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{crudUsername}}\",\n  \"password\": \"{{crudPassword}}\",\n  \"firstName\": \"Carlos\",\n  \"lastName\": \"Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Get user by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{crudUserId}}"
+          }
+        },
+        {
+          "name": "Update user profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Carlos Actualizado\",\n  \"lastName\": \"Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/users/{{crudUserId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FamilyGroups",
+      "item": [
+        {
+          "name": "Create family group",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('familyGroupId', pm.response.json().familyGroupId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Familia Demo\",\n  \"userIds\": [{{userId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/familygroups"
+          }
+        },
+        {
+          "name": "List family groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/familygroups"
+          }
+        },
+        {
+          "name": "Get family group by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/familygroups/{{familyGroupId}}"
+          }
+        },
+        {
+          "name": "Update family group",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Familia Demo Actualizada\",\n  \"userIds\": [{{userId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/familygroups/{{familyGroupId}}"
+          }
+        },
+        {
+          "name": "Delete family group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/familygroups/{{familyGroupId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Allergies",
+      "item": [
+        {
+          "name": "Create allergy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('allergyId', pm.response.json().allergyId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Polen\",\n  \"userId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/allergies"
+          }
+        },
+        {
+          "name": "List allergies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/allergies"
+          }
+        },
+        {
+          "name": "Get allergy by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/allergies/{{allergyId}}"
+          }
+        },
+        {
+          "name": "Update allergy",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Polen (actualizado)\",\n  \"userId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/allergies/{{allergyId}}"
+          }
+        },
+        {
+          "name": "Delete allergy",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/allergies/{{allergyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dependents",
+      "item": [
+        {
+          "name": "Create dependent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('dependentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dependiente Demo\",\n  \"dateOfBirth\": \"2018-05-12T00:00:00Z\",\n  \"userId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/dependents"
+          }
+        },
+        {
+          "name": "List dependents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dependents"
+          }
+        },
+        {
+          "name": "Get dependent by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dependents/{{dependentId}}"
+          }
+        },
+        {
+          "name": "Update dependent",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dependiente Demo Actualizado\",\n  \"dateOfBirth\": \"2018-05-12T00:00:00Z\",\n  \"userId\": {{userId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/dependents/{{dependentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vaccines",
+      "item": [
+        {
+          "name": "Create vaccine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('vaccineId', pm.response.json().vaccineId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vacuna Demo\",\n  \"requiresBooster\": true,\n  \"categoryIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccines"
+          }
+        },
+        {
+          "name": "List vaccines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccines"
+          }
+        },
+        {
+          "name": "Get vaccine by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccines/{{vaccineId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VaccineCategories",
+      "item": [
+        {
+          "name": "Create vaccine category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('vaccineCategoryId', pm.response.json().vaccineCategoryId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Categoría Demo\",\n  \"vaccineIds\": [{{vaccineId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccinecategories"
+          }
+        },
+        {
+          "name": "List vaccine categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinecategories"
+          }
+        },
+        {
+          "name": "Get vaccine category by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinecategories/{{vaccineCategoryId}}"
+          }
+        },
+        {
+          "name": "Update vaccine category",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Categoría Demo Actualizada\",\n  \"vaccineIds\": [{{vaccineId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccinecategories/{{vaccineCategoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vaccine relation update",
+      "item": [
+        {
+          "name": "Update vaccine",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vacuna Demo Actualizada\",\n  \"requiresBooster\": false,\n  \"categoryIds\": [{{vaccineCategoryId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccines/{{vaccineId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VaccineRecords",
+      "item": [
+        {
+          "name": "Create vaccine record",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('vaccineRecordId', pm.response.json().vaccineRecordId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"dependentId\": {{dependentId}},\n  \"vaccineId\": {{vaccineId}},\n  \"dateAdministered\": \"2026-01-15T10:00:00Z\",\n  \"administeredLocation\": \"Centro de salud demo\",\n  \"administeredBy\": \"Profesional demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccinerecords"
+          }
+        },
+        {
+          "name": "List vaccine records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinerecords"
+          }
+        },
+        {
+          "name": "Get vaccine record by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinerecords/{{vaccineRecordId}}"
+          }
+        },
+        {
+          "name": "Update vaccine record",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"dependentId\": {{dependentId}},\n  \"vaccineId\": {{vaccineId}},\n  \"dateAdministered\": \"2026-01-16T10:00:00Z\",\n  \"administeredLocation\": \"Centro de salud actualizado\",\n  \"administeredBy\": \"Profesional demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/vaccinerecords/{{vaccineRecordId}}"
+          }
+        },
+        {
+          "name": "Delete vaccine record",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinerecords/{{vaccineRecordId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "item": [
+        {
+          "name": "Delete dependent",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/dependents/{{dependentId}}"
+          }
+        },
+        {
+          "name": "Delete vaccine",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccines/{{vaccineId}}"
+          }
+        },
+        {
+          "name": "Delete vaccine category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vaccinecategories/{{vaccineCategoryId}}"
+          }
+        },
+        {
+          "name": "Delete CRUD demonstration user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{crudUserId}}"
+          }
+        },
+        {
+          "name": "Delete authenticated demonstration user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
